@@ -37,6 +37,17 @@ def header_differences(
         messages.append(f"Contig lengths differ: {', '.join(changed_lengths[:10])}")
 
     if kind == "alignment":
+        first_sq = {item.get("SN"): item for item in first.get("SQ", [])}
+        second_sq = {item.get("SN"): item for item in second.get("SQ", [])}
+        conflicts = [
+            name
+            for name in sorted(set(first_sq) & set(second_sq))
+            if first_sq[name].get("M5")
+            and second_sq[name].get("M5")
+            and first_sq[name]["M5"].lower() != second_sq[name]["M5"].lower()
+        ]
+        if conflicts:
+            messages.append(f"Reference checksums differ: {', '.join(conflicts[:10])}")
         first_groups = {item.get("ID"): item for item in first.get("RG", [])}
         second_groups = {item.get("ID"): item for item in second.get("RG", [])}
         messages.extend(_set_changes("Read groups", first_groups, second_groups))

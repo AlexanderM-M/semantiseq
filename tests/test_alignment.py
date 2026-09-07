@@ -2,9 +2,85 @@ import gzip
 from pathlib import Path
 
 import pysam
+import pytest
 
 from semantiseq.compare import compare_files
 from semantiseq.report import render_html, render_svg
+
+
+def test_cram_reference_metadata_does_not_change_equivalence(tmp_path: Path) -> None:
+    reference = tmp_path / "reference.fa"
+    reference.write_text(">chr1\n" + "ACGT" * 250 + "\n")
+    pysam.faidx(str(reference))
+    bam, cram = tmp_path / "input.bam", tmp_path / "encoded.cram"
+    _write_bam(bam, [(0, 20)], "tool")
+    # Prevent CRAM from synthesizing an MD tag absent from this test BAM.
+    with pysam.AlignmentFile(bam, "rb") as before:
+        header = before.header.to_dict()
+        records = list(before)
+    records[0].set_tag("MD", "0T0A0C0G0")
+    with pysam.AlignmentFile(bam, "wb", header=header) as output:
+        output.write(records[0])
+    pysam.view(
+        "--no-PG",
+        "-C",
+        "-T",
+        str(reference),
+        "--output-fmt-option",
+        "store_md=1",
+        "--output-fmt-option",
+        "store_nm=1",
+        "-o",
+        str(cram),
+        str(bam),
+        catch_stdout=False,
+    )
+    result = compare_files(bam, cram, reference=reference)
+    assert result.content_equal
+    assert result.equivalent
+    assert compare_files(cram, bam, reference=reference).equivalent
+
+
+@pytest.mark.parametrize("left_md5", [None, "A" * 32])
+def test_reference_locations_and_optional_checksum_are_informational(
+    tmp_path: Path, left_md5
+) -> None:
+    first = {"SN": "chr1", "LN": 1000, "UR": "/old/ref.fa"}
+    if left_md5:
+        first["M5"] = left_md5
+    second = {"SN": "chr1", "LN": 1000, "M5": "a" * 32, "UR": "/new/ref.fa"}
+    left, right = tmp_path / "left.bam", tmp_path / "right.bam"
+    for path, entry in ((left, first), (right, second)):
+        with pysam.AlignmentFile(path, "wb", header={"SQ": [entry]}):
+            pass
+    assert compare_files(left, right).equivalent
+    assert compare_files(right, left).equivalent
+
+
+@pytest.mark.parametrize("change", ["checksum", "length", "read_group"])
+def test_reference_metadata_fix_retains_structural_conflicts(
+    tmp_path: Path, change: str
+) -> None:
+    left, right = tmp_path / "left.bam", tmp_path / "right.bam"
+    first = {"SQ": [{"SN": "chr1", "LN": 1000, "M5": "a" * 32}]}
+    second = {
+        "SQ": [
+            {"SN": "chr1", "LN": 1000, "M5": "a" * 32, "UR": "/another/reference.fa"}
+        ]
+    }
+    if change == "checksum":
+        second["SQ"][0]["M5"] = "b" * 32
+    elif change == "length":
+        second["SQ"][0]["LN"] = 999
+    else:
+        second["RG"] = [{"ID": "new", "SM": "different"}]
+    for path, header in ((left, first), (right, second)):
+        with pysam.AlignmentFile(path, "wb", header=header):
+            pass
+    result = compare_files(left, right)
+    assert not result.equivalent
+    if change == "checksum":
+        assert "Reference checksums differ: chr1" in result.header_differences
 
 
 def _write_bam(

@@ -1,0 +1,2 @@
+# Keep raw TSV evidence byte-identical, including CRLF and empty final fields.
+*.tsv -text whitespace=-blank-at-eol

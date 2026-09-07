@@ -6,6 +6,11 @@ SemantiSeq determines whether two files contain the same logical records, even w
 record order, compression, or provenance metadata differ. It supports BAM/CRAM
 and VCF/BCF.
 
+The [benchmark protocol](paper/METHODS-v2.md), evaluated source snapshot, and
+[public synthetic reproduction example](paper/PUBLIC-REPRODUCTION.md) accompany
+the development build. The biological benchmark is still in progress; completed
+sample groups are identified in `paper/results/v2/public-snapshot.json`.
+
 ```text
 $ semantiseq sample-a.merged.bam sample-b.merged.bam --explain
 Equivalent: no
@@ -80,6 +85,12 @@ SemantiSeq compares all logical record fields and the structural parts of each
 header. Record ordering, file encoding, and non-structural header metadata do not
 affect equivalence. The `strict`, `core`, `mapping`, `calls`, and `genotypes`
 profiles provide progressively focused comparisons for their supported formats.
+For alignment headers, reference locations (`@SQ UR`) are informational. Reference
+MD5 checksums (`@SQ M5`) are compared when both files declare them; a checksum
+added during CRAM encoding is compatible with an otherwise matching BAM header
+that lacks it. Missing checksums do not establish reference sequence identity.
+Compact baselines retain a hash of the declared structural header and remain
+conservative about added or removed checksums.
 Input names are inferred from filenames and can be overridden with `--name-a` and
 `--name-b`.
 

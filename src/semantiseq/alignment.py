@@ -73,7 +73,38 @@ def _ordered_header(header: pysam.AlignmentHeader) -> Dict[str, Any]:
 
 def _structural_header(header: pysam.AlignmentHeader) -> Dict[str, Any]:
     ordered = _ordered_header(header)
+    for entry in ordered.get("SQ", []):
+        # Reference storage locations are provenance, not reference identity.
+        entry.pop("UR", None)
+        if "M5" in entry:
+            entry["M5"] = entry["M5"].lower()
     return {key: ordered[key] for key in ("SQ", "RG") if key in ordered}
+
+
+def _structures_equal(first: Dict[str, Any], second: Dict[str, Any]) -> bool:
+    """Compare declared structure; an absent optional MD5 is not a conflict.
+
+    CRAM encoders add M5 to dictionaries that often lack it in BAM. Compare
+    checksums when both declare one, without treating missing evidence as a
+    different reference. This does not establish reference sequence identity
+    when either checksum is absent.
+    """
+    left = {key: value for key, value in first.items() if key != "SQ"}
+    right = {key: value for key, value in second.items() if key != "SQ"}
+    if left != right or ("SQ" in first) != ("SQ" in second):
+        return False
+    left_sq = first.get("SQ", [])
+    right_sq = second.get("SQ", [])
+    if len(left_sq) != len(right_sq):
+        return False
+    for a, b in zip(left_sq, right_sq):
+        a, b = dict(a), dict(b)
+        a.pop("UR", None)
+        b.pop("UR", None)
+        a_md5, b_md5 = a.pop("M5", None), b.pop("M5", None)
+        if a != b or (a_md5 and b_md5 and a_md5.lower() != b_md5.lower()):
+            return False
+    return True
 
 
 def _identity(record: pysam.AlignedSegment) -> Any:
@@ -777,7 +808,7 @@ def compare_alignments(
         left_records=left_scan.count,
         right_records=right_scan.count,
         content_equal=content_equal,
-        structure_equal=digest(left_scan.structural) == digest(right_scan.structural),
+        structure_equal=_structures_equal(left_scan.structural, right_scan.structural),
         metadata_equal=digest(left_scan.metadata) == digest(right_scan.metadata),
         changed_fields=changed,
         relationship=relationship_label(

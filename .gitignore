@@ -13,3 +13,37 @@ dist/
 *.crai
 *.vcf.gz
 *.tbi
+
+# Local paper inputs and intermediate benchmark artifacts
+paper/data/raw/
+paper/work/
+paper/results/raw/logs/
+paper/results/raw/*.out
+paper/results/raw/*.err
+paper/results/raw/smoke.tsv
+paper/work-v2/
+paper/results/v2/logs/
+paper/results/v2/*.out
+paper/results/v2/*.err
+paper/results/v2/source/
+paper/data/variant-sources.local.tsv
+
+# Manuscript compiler and scheduler intermediates; retain draft PDF/Word files.
+paper/manuscript/**/*.aux
+paper/manuscript/**/*.log
+paper/manuscript/**/*.out
+paper/manuscript/**/*.err
+paper/manuscript/history/
+paper/results/v2/continuation/logs/
+paper/results/v2/continuation/*.out
+paper/results/v2/continuation/*.err
+
+# Local manuscript, approvals, and reports containing individual record details.
+paper/manuscript/
+ethics/
+paper/results/v2/workflow/
+paper/public-example/
+batch-test/
+gendiff-results/
+comparison-v0.3.html
+comparison-v0.3.svg
