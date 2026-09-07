@@ -1,6 +1,0 @@
-sample	merged_bam	shards_dir	shard_count	records	merged_bytes	shard_bytes	merged_index
-Sample1	paper/data/raw/Sample1/Sample1.merged.bam	paper/data/raw/Sample1/shards	11	2784	987491	1820018	1
-Sample2	paper/data/raw/Sample2/Sample2.merged.bam	paper/data/raw/Sample2/shards	119	12521	20700308	25085394	1
-Sample3	paper/data/raw/Sample3/Sample3.merged.bam	paper/data/raw/Sample3/shards	37	27665	107974706	119161869	1
-Sample4	paper/data/raw/Sample4/Sample4.merged.bam	paper/data/raw/Sample4/shards	73	330416	989244279	1113356580	1
-Sample5	paper/data/raw/Sample5/Sample5.merged.bam	paper/data/raw/Sample5/shards	37	7838500	6144249799	8451731686	1

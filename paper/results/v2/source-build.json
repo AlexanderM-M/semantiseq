@@ -1,7 +1,0 @@
-{
-  "base_commit": "d2bd509a9f2bcb66bc3b273d702ffa5d06682744",
-  "build": "1.1.1.dev0",
-  "source": "working tree snapshot, including uncommitted fixes",
-  "files": 55,
-  "manifest_sha256": "c92b7279da89cbdafe46dd089825f6c01719f8a5ee83129a3f3cbca70224a744"
-}

@@ -6,11 +6,6 @@ SemantiSeq determines whether two files contain the same logical records, even w
 record order, compression, or provenance metadata differ. It supports BAM/CRAM
 and VCF/BCF.
 
-The [benchmark protocol](paper/METHODS-v2.md), evaluated source snapshot, and
-[public synthetic reproduction example](paper/PUBLIC-REPRODUCTION.md) accompany
-the development build. The biological benchmark is still in progress; completed
-sample groups are identified in `paper/results/v2/public-snapshot.json`.
-
 ```text
 $ semantiseq sample-a.merged.bam sample-b.merged.bam --explain
 Equivalent: no
