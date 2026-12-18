@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use SemantiSeq in your research, please cite this software."
+type: software
+title: SemantiSeq
+authors:
+  - family-names: Miller-Michlits
+    given-names: Alexander
+    orcid: "https://orcid.org/0009-0001-9079-7548"
+    affiliation: "Medical University of Innsbruck"
+version: "1.1.0"
+date-released: 2026-09-03
+commit: "d2bd509a9f2bcb66bc3b273d702ffa5d06682744"
+license: MIT
+repository-code: "https://github.com/AlexanderM-M/semantiseq"
+url: "https://github.com/AlexanderM-M/semantiseq"
+abstract: >-
+  SemantiSeq compares alignment and variant records in BAM, CRAM, VCF and BCF
+  files. It distinguishes changes in record content from differences in record
+  order, compression and provenance metadata.
+keywords:
+  - genomics
+  - regression testing
+  - file comparison
+  - BAM
+  - CRAM
+  - VCF
+  - BCF
